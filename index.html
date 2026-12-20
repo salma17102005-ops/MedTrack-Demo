@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedTrack — Smart Medicine Traceability &amp; Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="bi bi-capsule-pill"></i>
+      </div>
+      <div>
+        <h1 class="brand-title">MedTrack</h1>
+        <p class="brand-sub">Traceability System</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button type="button" class="nav-link-item active" data-section="dashboard">
+        <i class="bi bi-grid-1x2"></i>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-link-item" data-section="inventory">
+        <i class="bi bi-box-seam"></i>
+        <span>Medicine Inventory</span>
+      </button>
+      <button type="button" class="nav-link-item" data-section="alerts">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>Expiry Alerts</span>
+        <span class="nav-badge d-none" id="sidebarAlertBadge">0</span>
+      </button>
+      <button type="button" class="nav-link-item" data-section="insights">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Insights</span>
+      </button>
+
+      <p class="nav-group-label">Traceability Modules</p>
+      <button type="button" class="nav-link-item" data-section="batch-tracking">
+        <i class="bi bi-diagram-3"></i>
+        <span>Batch Tracking</span>
+      </button>
+      <button type="button" class="nav-link-item" data-section="qr-scanner">
+        <i class="bi bi-qr-code-scan"></i>
+        <span>QR Scanner</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p class="tagline-text">"Know every batch.<br>Track every movement."</p>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button type="button" class="btn-icon-mobile d-lg-none" id="menuToggleBtn" aria-label="Toggle Menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div>
+          <h2 class="page-heading" id="pageTitle">Dashboard</h2>
+          <p class="page-subtitle" id="pageSubtitle">Overview of your pharmacy inventory and batch status</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary-navy" data-bs-toggle="modal" data-bs-target="#addMedicineModal">
+        <i class="bi bi-plus-lg me-2"></i>Add New Medicine
+      </button>
+    </header>
+
+    <section class="content-section active" id="section-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <span class="banner-eyebrow">Smart Pharmacy Inventory</span>
+          <h3>Welcome to MedTrack</h3>
+          <p>Know every batch. Track every movement. Monitor expiry dates, organize stock levels, and reduce manual errors from one clean workspace.</p>
+        </div>
+        <button type="button" class="btn btn-banner-action" data-bs-toggle="modal" data-bs-target="#addMedicineModal">
+          <i class="bi bi-plus-circle me-2"></i>Add New Medicine
+        </button>
+      </div>
+
+      <div class="row g-4 mt-1">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon navy">
+              <i class="bi bi-capsule"></i>
+            </div>
+            <div>
+              <p class="stat-label">Total Medicines</p>
+              <h4 class="stat-value" id="statTotalMedicines">0</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <i class="bi bi-layers"></i>
+            </div>
+            <div>
+              <p class="stat-label">Active Batches</p>
+              <h4 class="stat-value" id="statActiveBatches">0</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon alert">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+              <p class="stat-label">Expiry Alerts</p>
+              <h4 class="stat-value" id="statExpiryAlerts">0</h4>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon success">
+              <i class="bi bi-boxes"></i>
+            </div>
+            <div>
+              <p class="stat-label">Total Quantity</p>
+              <h4 class="stat-value" id="statTotalQuantity">0</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card mt-4">
+        <div class="card-head">
+          <h4>Recent Inventory Snapshot</h4>
+          <button type="button" class="btn btn-soft-link" id="viewAllInventoryBtn">View Full Inventory</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table med-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Medicine Name</th>
+                <th>Type</th>
+                <th>Batch Number</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="section-inventory">
+      <div class="surface-card">
+        <div class="card-head flex-wrap gap-3">
+          <div>
+            <h4>Medicine Inventory</h4>
+            <p class="card-note mb-0">Search, review, and manage all medicine batches</p>
+          </div>
+          <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" class="form-control" placeholder="Search by medicine name, type, or batch number...">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table med-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Medicine Name</th>
+                <th>Medicine Type</th>
+                <th>Batch Number</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty-state d-none" id="inventoryEmptyState">
+          <i class="bi bi-inbox"></i>
+          <h5>No medicines found</h5>
+          <p>Try a different search term or add a new medicine batch.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="section-alerts">
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <div class="d-flex align-items-center gap-2">
+                <span class="status-dot expired"></span>
+                <h4 class="mb-0">Expired Medicines</h4>
+              </div>
+              <span class="count-pill expired" id="expiredCountPill">0</span>
+            </div>
+            <div id="expiredList" class="alert-list"></div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <div class="d-flex align-items-center gap-2">
+                <span class="status-dot soon"></span>
+                <h4 class="mb-0">Expiring Soon (90 Days)</h4>
+              </div>
+              <span class="count-pill soon" id="expiringSoonCountPill">0</span>
+            </div>
+            <div id="expiringSoonList" class="alert-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="section-insights">
+      <div class="row g-4">
+        <div class="col-12 col-lg-7">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <h4>Inventory by Medicine Type</h4>
+            </div>
+            <div id="typeBreakdownContainer" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <h4>Stock Value &amp; Health</h4>
+            </div>
+            <div class="insight-summary" id="insightSummaryContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="section-batch-tracking">
+      <div class="row g-4">
+        <div class="col-12 col-lg-5">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <h4>Select Batch</h4>
+            </div>
+
+            <label for="batchSelect" class="form-label fw-semibold">Medicine Batch</label>
+            <select id="batchSelect" class="form-select mb-3"></select>
+
+            <div id="batchDetailsCard" class="batch-details-box"></div>
+
+            <hr class="my-4">
+
+            <h5 class="h6 fw-bold mb-3">Log Movement</h5>
+            <div id="movementFeedback" class="alert alert-danger d-none py-2 px-3 mb-3" role="alert"></div>
+            <form id="movementForm">
+              <div class="mb-3">
+                <label for="movementType" class="form-label">Movement Type</label>
+                <select id="movementType" class="form-select">
+                  <option value="Received">Received</option>
+                  <option value="Dispensed">Dispensed</option>
+                  <option value="Stock Check">Stock Check</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="movementQty" class="form-label">Quantity Change</label>
+                <input type="number" id="movementQty" class="form-control" min="0" step="1" placeholder="e.g. 10 (0 for Stock Check)">
+              </div>
+              <div class="mb-3">
+                <label for="movementNote" class="form-label">Note</label>
+                <input type="text" id="movementNote" class="form-control" placeholder="e.g. Morning counter restock">
+              </div>
+              <button type="submit" class="btn btn-primary-navy w-100">
+                <i class="bi bi-plus-circle me-2"></i>Record Movement
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <h4>Batch Timeline</h4>
+              <span class="card-note" id="timelineCountLabel">0 events</span>
+            </div>
+            <div id="batchTimelineList" class="timeline-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="section-qr-scanner">
+      <div class="row g-4">
+        <div class="col-12 col-lg-5">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <h4>Internal Batch Lookup</h4>
+            </div>
+            <p class="card-note mb-3">Enter or select an internal Batch Number to open its record directly.</p>
+
+            <form id="qrLookupForm" class="d-flex gap-2 mb-3">
+              <input type="text" id="qrBatchInput" class="form-control" placeholder="e.g. PAN-2026-001">
+              <button type="submit" class="btn btn-primary-navy">Open</button>
+            </form>
+
+            <div class="qr-quick-chips" id="qrQuickChips"></div>
+
+            <div class="disclaimer-box mt-4">
+              <i class="bi bi-info-circle me-2"></i>
+              Note: Internal QR Codes are used strictly to open batch records within this system and do not verify official drug authenticity or origin.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="surface-card h-100">
+            <div class="card-head">
+              <h4>Batch QR Record</h4>
+            </div>
+            <div id="qrRecordResult"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="addMedicineModal" tabindex="-1" aria-labelledby="addMedicineModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content med-modal">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title" id="addMedicineModalLabel">Add New Medicine</h5>
+            <p class="modal-subtitle mb-0">Register a new medicine batch into your inventory</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <form id="addMedicineForm" novalidate>
+          <div class="modal-body">
+            <div id="formErrorAlert" class="alert alert-danger d-none py-2 px-3" role="alert"></div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="medicineName" class="form-label">Medicine Name</label>
+                <input type="text" class="form-control" id="medicineName" placeholder="e.g. Panadol Extra" required>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="medicineType" class="form-label">Medicine Type</label>
+                <select class="form-select" id="medicineType" required>
+                  <option value="" selected disabled>Select type...</option>
+                  <option value="Tablets">Tablets</option>
+                  <option value="Capsules">Capsules</option>
+                  <option value="Syrup">Syrup</option>
+                  <option value="Injection">Injection</option>
+                  <option value="Cream">Cream</option>
+                  <option value="Ointment">Ointment</option>
+                  <option value="Drops">Drops</option>
+                  <option value="Inhaler">Inhaler</option>
+                  <option value="Sachets">Sachets</option>
+                  <option value="Suppositories">Suppositories</option>
+                  <option value="Gel">Gel</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="medicinePrice" class="form-label">Price (EGP)</label>
+                <input type="number" class="form-control" id="medicinePrice" min="0" step="0.01" placeholder="e.g. 45" required>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="medicineQuantity" class="form-label">Quantity</label>
+                <input type="number" class="form-control" id="medicineQuantity" min="1" step="1" placeholder="e.g. 120" required>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="batchNumber" class="form-label">Batch Number</label>
+                <input type="text" class="form-control" id="batchNumber" placeholder="e.g. PAN-2026-001" required>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="supplierName" class="form-label">Supplier Name</label>
+                <input type="text" class="form-control" id="supplierName" placeholder="e.g. Nile Pharma Supplies" required>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Expiry Date (DD / MM / YYYY)</label>
+                <div class="expiry-inputs">
+                  <input type="text" inputmode="numeric" maxlength="2" class="form-control text-center" id="expiryDay" placeholder="DD" aria-label="Day" required>
+                  <span class="expiry-sep">/</span>
+                  <input type="text" inputmode="numeric" maxlength="2" class="form-control text-center" id="expiryMonth" placeholder="MM" aria-label="Month" required>
+                  <span class="expiry-sep">/</span>
+                  <input type="text" inputmode="numeric" maxlength="4" class="form-control text-center" id="expiryYear" placeholder="YYYY" aria-label="Year" required>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light-cancel" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary-navy">
+              <i class="bi bi-check2-circle me-2"></i>Save Medicine
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
